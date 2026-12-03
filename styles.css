@@ -1832,3 +1832,23 @@ cite {
   overflow-wrap: normal;
   text-wrap: pretty;
 }
+
+@media (min-width: 801px) {
+  .outreach-card.outreach-feature,
+  .outreach-card:nth-child(1 of .outreach-card:not(.outreach-feature)) {
+    grid-column: span 6;
+  }
+
+  .outreach-card.outreach-feature {
+    min-height: 430px;
+  }
+
+  .outreach-card:nth-child(2 of .outreach-card:not(.outreach-feature)) {
+    grid-column: span 5;
+    margin-top: 32px;
+  }
+
+  .outreach-card:nth-child(3 of .outreach-card:not(.outreach-feature)) {
+    grid-column: span 7;
+  }
+}
