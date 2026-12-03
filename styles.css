@@ -877,7 +877,6 @@ cite {
 
 .outreach-card:nth-child(1 of .outreach-card:not(.outreach-feature)) {
   grid-column: span 5;
-  transform: rotate(-1deg);
 }
 
 .outreach-card:nth-child(2 of .outreach-card:not(.outreach-feature)) {
@@ -889,7 +888,6 @@ cite {
 
 .outreach-card:nth-child(3 of .outreach-card:not(.outreach-feature)) {
   grid-column: span 3;
-  transform: rotate(1.2deg);
 }
 
 .outreach-card:nth-child(4 of .outreach-card:not(.outreach-feature)) {
@@ -904,7 +902,6 @@ cite {
 
 .outreach-card:nth-child(6 of .outreach-card:not(.outreach-feature)) {
   grid-column: 5 / -1;
-  transform: rotate(0.6deg);
 }
 
 [data-mode="calm"] .outreach-card:nth-child(1 of .outreach-card:not(.outreach-feature)),
