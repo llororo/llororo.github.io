@@ -15,7 +15,7 @@ const createHeroLetterMotion = () => {
   const letters = [];
 
   heroNames.forEach((name) => {
-    [...name.children].forEach((part) => {
+    name.querySelectorAll(':scope > span:not(.hero-surname-head), .hero-surname-head > span').forEach((part) => {
       const text = part.textContent;
       part.textContent = '';
 
@@ -54,8 +54,9 @@ const createHeroLetterMotion = () => {
     let moving = false;
     const repulsionRadius = Math.min(Math.max(window.innerWidth * 0.12, 96), 168);
 
-    letters.forEach((letter) => {
-      const rect = letter.element.getBoundingClientRect();
+    const bounds = letters.map(({ element }) => element.getBoundingClientRect());
+    letters.forEach((letter, index) => {
+      const rect = bounds[index];
       const centerX = rect.left + (rect.width / 2) - letter.x;
       const centerY = rect.top + (rect.height / 2) - letter.y;
       const distanceX = centerX - pointer.x;
@@ -153,6 +154,12 @@ const fitHeroNames = () => {
 
   const titleWidth = heroTitle.clientWidth;
   const stacked = getComputedStyle(heroNames[0].firstElementChild).display === 'block';
+  const minimum = stacked ? 64 : 72;
+  const measureText = (part) => {
+    const range = document.createRange();
+    range.selectNodeContents(part);
+    return range.getBoundingClientRect().width;
+  };
   const fillRatios = stacked ? [0.98, 0.995, 0.94] : [0.74, 0.96, 0.78];
   const heightLimit = window.innerHeight * (stacked ? 0.17 : 0.255);
   const widthFits = [];
@@ -161,26 +168,31 @@ const fitHeroNames = () => {
     const style = getComputedStyle(name);
     const currentSize = Number.parseFloat(style.fontSize);
     const paddingLeft = Number.parseFloat(style.paddingLeft) || 0;
-    const textWidths = [...name.children].map((part) => {
-      const range = document.createRange();
-      range.selectNodeContents(part);
-      return range.getBoundingClientRect().width;
-    });
+    const availableWidth = Math.max(titleWidth - paddingLeft - 2, 1);
+    const surnameHead = name.querySelector('.hero-surname-head');
+    let parts = [...name.children];
+    if (surnameHead) {
+      const syllables = [...surnameHead.children];
+      const combinedWidth = syllables.reduce((width, part) => width + measureText(part), 0);
+      const extraBreak = stacked && combinedWidth * minimum > availableWidth * currentSize;
+      name.classList.toggle('hero-name-extra-break', extraBreak);
+      if (extraBreak) parts = [...syllables, name.lastElementChild];
+    }
+
+    const textWidths = parts.map(measureText);
     const textWidth = stacked
       ? Math.max(...textWidths)
       : textWidths.reduce((total, width) => total + width, 0);
 
     if (!currentSize || !textWidth) return;
 
-    const availableWidth = Math.max(titleWidth - paddingLeft - 2, 1);
     widthFits.push(currentSize * ((availableWidth * fillRatios[index]) / textWidth));
   });
 
   if (widthFits.length !== heroNames.length) return;
 
-  const minimum = stacked ? 64 : 72;
   const maximum = stacked ? 156 : 272;
-  const sharedSize = Math.min(Math.max(Math.min(...widthFits), minimum), heightLimit, maximum);
+  const sharedSize = Math.min(...widthFits, heightLimit, maximum);
 
   heroNames.forEach((name) => {
     name.style.fontSize = `${sharedSize.toFixed(2)}px`;
@@ -213,6 +225,7 @@ const updateThemeColor = () => {
 };
 
 const updateMode = () => {
+  if (!modeButton || !modeLabel) return;
   const calm = root.dataset.mode === 'calm';
   modeButton.setAttribute('aria-pressed', String(calm));
   modeButton.setAttribute('aria-label', calm ? 'Activar o modo flúor' : 'Activar o modo calma');
@@ -245,17 +258,13 @@ const privacyToggle = document.querySelector('[data-privacy-toggle]');
 const privacyPanel = document.querySelector('#privacidade');
 const privacySymbol = document.querySelector('[data-privacy-symbol]');
 
-const setPrivacyPanel = (open, { focus = false } = {}) => {
+const setPrivacyPanel = (open) => {
   if (!privacyToggle || !privacyPanel) return;
 
   privacyPanel.hidden = !open;
   privacyToggle.setAttribute('aria-expanded', String(open));
   if (privacySymbol) privacySymbol.textContent = open ? '−' : '+';
 
-  if (open && focus) {
-    privacyPanel.scrollIntoView({ block: 'start' });
-    privacyPanel.querySelector('a, button')?.focus({ preventScroll: true });
-  }
 };
 
 privacyToggle?.addEventListener('click', () => {
@@ -316,18 +325,20 @@ citationCounters.forEach(async (counter) => {
     if (!Number.isInteger(work.cited_by_count) || work.cited_by_count < 0) return;
 
     countNode.textContent = citationLabel(work.cited_by_count);
-    counter.dataset.citationStatus = 'live';
   } catch (error) {
     // Mantense a última cifra comprobada incluída no HTML.
   }
 });
 
-const altmetricSources = [...document.querySelectorAll('[data-altmetric-source]')];
+const altmetricOutputs = new Map(
+  Array.from(document.querySelectorAll('[data-altmetric-output]'), (output) => [
+    output.dataset.altmetricOutput,
+    output
+  ])
+);
 
-altmetricSources.forEach((altmetricSource) => {
-  const sourceId = altmetricSource.dataset.altmetricSource;
-  const altmetricOutput = [...document.querySelectorAll('[data-altmetric-output]')]
-    .find((output) => output.dataset.altmetricOutput === sourceId);
+document.querySelectorAll('[data-altmetric-source]').forEach((altmetricSource) => {
+  const altmetricOutput = altmetricOutputs.get(altmetricSource.dataset.altmetricSource);
   if (!altmetricOutput) return;
 
   const scoreNode = altmetricOutput.querySelector('[data-altmetric-score]');
@@ -351,7 +362,6 @@ altmetricSources.forEach((altmetricSource) => {
       'aria-label',
       `Abrir en Altmetric os datos de atención en liña deste artigo. Puntuación Altmetric: ${score}`
     );
-    altmetricOutput.dataset.altmetricStatus = 'live';
   };
 
   new MutationObserver(updateAltmetricScore).observe(altmetricSource, {
@@ -404,7 +414,7 @@ if (emailAction) {
   });
 }
 
-modeButton.addEventListener('click', () => {
+modeButton?.addEventListener('click', () => {
   root.dataset.mode = root.dataset.mode === 'calm' ? 'fluor' : 'calm';
 
   try {

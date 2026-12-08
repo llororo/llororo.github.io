@@ -875,42 +875,32 @@ cite {
   overflow-wrap: anywhere;
 }
 
-.outreach-card:nth-child(1 of .outreach-card:not(.outreach-feature)) {
-  grid-column: span 5;
-}
-
-.outreach-card:nth-child(2 of .outreach-card:not(.outreach-feature)) {
-  grid-column: span 4;
-  margin-top: 90px;
+.outreach-card.outreach-offset {
   color: var(--fluor);
   background: var(--black);
 }
 
-.outreach-card:nth-child(3 of .outreach-card:not(.outreach-feature)) {
-  grid-column: span 3;
-}
-
-.outreach-card:nth-child(4 of .outreach-card:not(.outreach-feature)) {
+.outreach-card.outreach-left {
   grid-column: 1 / span 8;
 }
 
-.outreach-card:nth-child(5 of .outreach-card:not(.outreach-feature)) {
+.outreach-card.outreach-right {
   grid-column: 9 / -1;
   color: var(--fluor);
   background: var(--black);
 }
 
-.outreach-card:nth-child(6 of .outreach-card:not(.outreach-feature)) {
+.outreach-card.outreach-end {
   grid-column: 5 / -1;
 }
 
-[data-mode="calm"] .outreach-card:nth-child(1 of .outreach-card:not(.outreach-feature)),
-[data-mode="calm"] .outreach-card:nth-child(3 of .outreach-card:not(.outreach-feature)) {
+[data-mode="calm"] .outreach-card.outreach-half,
+[data-mode="calm"] .outreach-card.outreach-wide {
   background: var(--white);
 }
 
-[data-mode="calm"] .outreach-card:nth-child(2 of .outreach-card:not(.outreach-feature)),
-[data-mode="calm"] .outreach-card:nth-child(5 of .outreach-card:not(.outreach-feature)) {
+[data-mode="calm"] .outreach-card.outreach-offset,
+[data-mode="calm"] .outreach-card.outreach-right {
   color: var(--white);
 }
 
@@ -934,6 +924,16 @@ cite {
   line-height: 0.93;
   letter-spacing: -0.055em;
   overflow-wrap: anywhere;
+}
+
+/* A entrevista precisa dun título lexible tamén cando ocupa varias liñas. */
+.outreach-feature h3 {
+  margin: 20px 0 12px;
+  font-size: clamp(24px, 3vw, 42px);
+  line-height: 1.16;
+  letter-spacing: -0.025em;
+  overflow-wrap: normal;
+  text-wrap: pretty;
 }
 
 .outreach-card p {
@@ -972,7 +972,7 @@ cite {
   background: var(--black);
 }
 
-.outreach-card:nth-child(2 of .outreach-card:not(.outreach-feature)) a:hover {
+.outreach-card.outreach-offset a:hover {
   color: var(--black);
   background: var(--fluor);
 }
@@ -1465,18 +1465,12 @@ cite {
     display: inline;
   }
 
-  .outreach-card:nth-child(1 of .outreach-card:not(.outreach-feature)),
-  .outreach-card:nth-child(2 of .outreach-card:not(.outreach-feature)),
-  .outreach-card:nth-child(3 of .outreach-card:not(.outreach-feature)),
-  .outreach-card:nth-child(4 of .outreach-card:not(.outreach-feature)) {
+  .outreach-card.outreach-left,
+  .outreach-card.outreach-right {
     grid-column: span 6;
   }
 
-  .outreach-card:nth-child(5 of .outreach-card:not(.outreach-feature)) {
-    grid-column: span 5;
-  }
-
-  .outreach-card:nth-child(6 of .outreach-card:not(.outreach-feature)) {
+  .outreach-card.outreach-end {
     grid-column: span 7;
   }
 
@@ -1486,6 +1480,27 @@ cite {
 
   .profile-links {
     grid-column: 2;
+  }
+}
+
+
+@media (min-width: 801px) {
+  .outreach-card.outreach-feature,
+  .outreach-card.outreach-half {
+    grid-column: span 6;
+  }
+
+  .outreach-card.outreach-feature {
+    min-height: 430px;
+  }
+
+  .outreach-card.outreach-offset {
+    grid-column: span 5;
+    margin-top: 32px;
+  }
+
+  .outreach-card.outreach-wide {
+    grid-column: span 7;
   }
 }
 
@@ -1614,15 +1629,13 @@ cite {
     grid-template-columns: 1fr;
   }
 
-  .outreach-card:nth-child(1 of .outreach-card:not(.outreach-feature)),
-  .outreach-card:nth-child(2 of .outreach-card:not(.outreach-feature)),
-  .outreach-card:nth-child(3 of .outreach-card:not(.outreach-feature)),
-  .outreach-card:nth-child(4 of .outreach-card:not(.outreach-feature)),
-  .outreach-card:nth-child(5 of .outreach-card:not(.outreach-feature)),
-  .outreach-card:nth-child(6 of .outreach-card:not(.outreach-feature)) {
-    grid-column: 1 / -1;
-    margin-top: 0;
-    transform: none;
+  .outreach-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .outreach-grid > .outreach-card {
+    grid-column: 1;
+    min-width: 0;
   }
 
   .media-mention {
@@ -1660,6 +1673,11 @@ cite {
   }
 
   .hero-name > span {
+    display: block;
+    white-space: nowrap;
+  }
+
+  .hero-name-extra-break .hero-surname-head > span {
     display: block;
   }
 
@@ -1817,35 +1835,5 @@ cite {
 
   .hero-letter {
     transform: none !important;
-  }
-}
-
-/* A entrevista precisa dun título lexible tamén cando ocupa varias liñas. */
-.outreach-feature h3 {
-  margin: 20px 0 12px;
-  font-size: clamp(24px, 3vw, 42px);
-  line-height: 1.16;
-  letter-spacing: -0.025em;
-  overflow-wrap: normal;
-  text-wrap: pretty;
-}
-
-@media (min-width: 801px) {
-  .outreach-card.outreach-feature,
-  .outreach-card:nth-child(1 of .outreach-card:not(.outreach-feature)) {
-    grid-column: span 6;
-  }
-
-  .outreach-card.outreach-feature {
-    min-height: 430px;
-  }
-
-  .outreach-card:nth-child(2 of .outreach-card:not(.outreach-feature)) {
-    grid-column: span 5;
-    margin-top: 32px;
-  }
-
-  .outreach-card:nth-child(3 of .outreach-card:not(.outreach-feature)) {
-    grid-column: span 7;
   }
 }

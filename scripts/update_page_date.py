@@ -47,7 +47,7 @@ class Change:
         return datetime.strptime(self.iso_date, "%Y-%m-%d").strftime("%d.%m.%Y")
 
 
-def git(*args: str, cwd: Path = ROOT, allow_failure: bool = False) -> str | None:
+def git(*args: str, cwd: Path = ROOT) -> str:
     result = subprocess.run(
         ("git", *args),
         cwd=cwd,
@@ -56,15 +56,13 @@ def git(*args: str, cwd: Path = ROOT, allow_failure: bool = False) -> str | None
         stderr=subprocess.PIPE,
     )
     if result.returncode:
-        if allow_failure:
-            return None
         message = result.stderr.strip() or "Erro descoñecido de Git."
         raise PageDateError(message)
     return result.stdout
 
 
 def require_full_history(cwd: Path = ROOT) -> None:
-    shallow = (git("rev-parse", "--is-shallow-repository", cwd=cwd) or "").strip()
+    shallow = git("rev-parse", "--is-shallow-repository", cwd=cwd).strip()
     if shallow == "true":
         raise PageDateError(
             "O historial de Git é superficial. Executa o checkout con fetch-depth: 0 "
@@ -81,7 +79,7 @@ def latest_page_change(ref: str, cwd: Path = ROOT) -> Change:
         "--",
         *PAGE_SOURCES,
         cwd=cwd,
-    ) or ""
+    )
     for line in output.splitlines():
         commit, timestamp, iso_datetime, subject = line.split("\x00", 3)
         if GENERATED_COMMIT_MARKER in subject:

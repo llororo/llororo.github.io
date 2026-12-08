@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import shutil
 import re
 import subprocess
 import tempfile
@@ -11,14 +10,35 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = ROOT / "scripts" / "archive_events.py"
 
+# Stable input: the published page changes when these events are archived.
+UPCOMING_PAGE = """<a href="#proximas-comunicacions" data-upcoming-link>Próximas</a>
+<div id="proximas-comunicacions" data-upcoming-section>
+  <article class="upcoming-item" id="comunicacion-ciil-2026" data-cv-item data-event-date="2026-11-20" data-event-code="CIIL 2026">
+    <p class="upcoming-event">EDIFICIO REDEIRAS · UNIVERSIDADE DE VIGO</p>
+    <h4><cite>No English, No Science?</cite> <a class="item-anchor" href="#comunicacion-ciil-2026">#</a></h4>
+    <p>Estela Fidalgo-Garra e Miguel Guisantes-Alonso</p>
+  </article>
+  <article class="upcoming-item" id="comunicacion-silg-2026" data-cv-item data-event-date="2026-11-26" data-event-code="SILG 2026">
+    <p class="upcoming-event">Facultade de Filoloxía</p>
+    <h4><cite>Celta vs. Dépor</cite> <a class="item-anchor" href="#comunicacion-silg-2026">#</a></h4>
+    <p>Estela Fidalgo-Garra e Miguel Guisantes-Alonso</p>
+  </article>
+</div>
+        <ol class="entry-list compact" data-archive-target>
+        </ol>
+"""
+
 
 class ArchiveEventsTest(unittest.TestCase):
     def setUp(self) -> None:
         self.tempdir = tempfile.TemporaryDirectory()
         self.index = Path(self.tempdir.name) / "index.html"
         self.sitemap = Path(self.tempdir.name) / "sitemap.xml"
-        shutil.copy(ROOT / "index.html", self.index)
-        shutil.copy(ROOT / "sitemap.xml", self.sitemap)
+        self.index.write_text(UPCOMING_PAGE, encoding="utf-8")
+        self.sitemap.write_text(
+            "<urlset><url><lastmod>2026-11-19</lastmod></url></urlset>",
+            encoding="utf-8",
+        )
 
     def tearDown(self) -> None:
         self.tempdir.cleanup()
