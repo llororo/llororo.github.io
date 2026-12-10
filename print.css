@@ -517,6 +517,10 @@
     margin-top: 0 !important;
   }
 
+  .outreach-card.outreach-feature {
+    min-height: 0;
+  }
+
   .outreach-date {
     display: flex;
     justify-content: space-between;
