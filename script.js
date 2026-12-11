@@ -371,47 +371,62 @@ document.querySelectorAll('[data-altmetric-source]').forEach((altmetricSource) =
   updateAltmetricScore();
 });
 
-const fallbackContact = () => {
-  const contactCodes = [
-    109, 97, 105, 108, 116, 111, 58,
-    111, 108, 97, 64, 109, 105, 103, 46, 109, 111, 122, 109, 97, 105, 108, 46, 99, 111, 109
-  ];
-
-  return String.fromCharCode(...contactCodes);
-};
-
 if (emailAction) {
-  emailAction.addEventListener('click', async () => {
-    if (emailAction.getAttribute('aria-busy') === 'true') return;
+  const addressLabel = emailAction.querySelector('.email-address-visual');
+  const contactCard = emailAction.parentElement;
+  let address = '';
+  let pending = null;
+
+  const setContactLabel = (label, accessibleLabel = label) => {
+    if (addressLabel) addressLabel.textContent = label;
+    emailAction.setAttribute('aria-label', accessibleLabel);
+  };
+
+  const loadContactAddress = () => {
+    if (pending) return pending;
 
     emailAction.setAttribute('aria-busy', 'true');
-    emailAction.disabled = true;
+    setContactLabel('PREPARANDO O ENDEREZO…');
+    pending = Promise.resolve().then(async () => {
+      try {
+        const response = await fetch(contactWorker, {
+          method: 'POST',
+          headers: { Accept: 'application/json' },
+          cache: 'no-store',
+          signal: AbortSignal.timeout(8000)
+        });
+        if (!response.ok) throw new Error('Non se puido obter unha máscara');
 
-    try {
-      const response = await fetch(contactWorker, {
-        method: 'POST',
-        headers: { Accept: 'application/json' },
-        cache: 'no-store'
-      });
+        const data = await response.json();
+        if (typeof data.address !== 'string' || !/^[a-z0-9]{12}@mig\.mozmail\.com$/.test(data.address)) {
+          throw new Error('Formato de máscara incorrecto');
+        }
 
-      if (!response.ok) throw new Error('Non se puido obter unha máscara');
-
-      const { address } = await response.json();
-
-      if (!/^[a-z0-9]{12}@mig\.mozmail\.com$/.test(address)) {
-        throw new Error('Formato de máscara incorrecto');
-      }
-
-      window.location.href = `mailto:${address}`;
-    } catch (error) {
-      window.location.href = fallbackContact();
-    } finally {
-      window.setTimeout(() => {
-        emailAction.disabled = false;
+        address = data.address;
+        setContactLabel(address, `Abrir o correo para escribir a ${address}`);
+      } catch {
+        setContactLabel('TENTAR DE NOVO', 'Non se puido cargar o enderezo. Tentar de novo');
+      } finally {
         emailAction.removeAttribute('aria-busy');
-      }, 600);
-    }
+        pending = null;
+      }
+    });
+    return pending;
+  };
+
+  emailAction.addEventListener('click', () => {
+    if (address) window.location.href = `mailto:${address}`;
+    else void loadContactAddress();
   });
+
+  if (contactCard && 'IntersectionObserver' in window) {
+    const observer = new IntersectionObserver((entries) => {
+      if (!entries.some((entry) => entry.isIntersecting)) return;
+      observer.disconnect();
+      if (!address) void loadContactAddress();
+    });
+    observer.observe(contactCard);
+  }
 }
 
 modeButton?.addEventListener('click', () => {

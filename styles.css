@@ -1191,10 +1191,6 @@ cite {
   appearance: none;
 }
 
-.email-address-visual::before {
-  content: "\6f\6c\61\40\6d\69\67\2e\6d\6f\7a\6d\61\69\6c\2e\63\6f\6d";
-}
-
 .email-link:hover {
   padding-right: 10px;
   padding-left: 10px;
