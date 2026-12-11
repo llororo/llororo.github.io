@@ -389,7 +389,7 @@ if (emailAction) {
     setContactLabel('PREPARANDO O ENDEREZO…');
     pending = Promise.resolve().then(async () => {
       try {
-        const response = await fetch(contactWorker, {
+        const response = await fetch(`${contactWorker}/?format=name`, {
           method: 'POST',
           headers: { Accept: 'application/json' },
           cache: 'no-store',
@@ -398,7 +398,7 @@ if (emailAction) {
         if (!response.ok) throw new Error('Non se puido obter unha máscara');
 
         const data = await response.json();
-        if (typeof data.address !== 'string' || !/^[a-z0-9]{12}@mig\.mozmail\.com$/.test(data.address)) {
+        if (typeof data.address !== 'string' || !/^[a-z]{3,24}[0-9]{3}@mig\.mozmail\.com$/.test(data.address)) {
           throw new Error('Formato de máscara incorrecto');
         }
 
