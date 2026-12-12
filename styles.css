@@ -1169,13 +1169,18 @@ cite {
   letter-spacing: -0.06em;
 }
 
+.email-control {
+  position: relative;
+  margin-top: clamp(52px, 8vw, 110px);
+}
+
 .email-link {
   width: 100%;
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 20px;
-  margin-top: clamp(52px, 8vw, 110px);
+  margin: 0;
   padding: 17px 0;
   border-top: var(--border) solid var(--line);
   border-right: 0;
@@ -1192,13 +1197,12 @@ cite {
 }
 
 .contact-error {
-  margin: clamp(52px, 8vw, 110px) 0 8px;
+  position: absolute;
+  inset-inline: 0;
+  bottom: 100%;
+  margin: 0 0 8px;
   font: 400 clamp(14px, 1.4vw, 20px)/1.2 var(--mono);
   overflow-wrap: anywhere;
-}
-
-.contact-error:not([hidden]) + .email-link {
-  margin-top: 0;
 }
 
 .email-link:hover {
