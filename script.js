@@ -373,6 +373,7 @@ document.querySelectorAll('[data-altmetric-source]').forEach((altmetricSource) =
 
 if (emailAction) {
   const addressLabel = emailAction.querySelector('.email-address-visual');
+  const contactError = document.querySelector('[data-contact-error]');
   const contactCard = emailAction.parentElement;
   let address = '';
   let pending = null;
@@ -386,6 +387,7 @@ if (emailAction) {
     if (pending) return pending;
 
     emailAction.setAttribute('aria-busy', 'true');
+    if (contactError) contactError.hidden = true;
     setContactLabel('PREPARANDO O ENDEREZO…');
     pending = Promise.resolve().then(async () => {
       try {
@@ -405,8 +407,8 @@ if (emailAction) {
         address = data.address;
         setContactLabel(address, `Abrir o correo para escribir a ${address}`);
       } catch {
-        setContactLabel('NON CARGOU O ENDEREZO', 'Non cargou o enderezo. Tentar de novo');
-        addressLabel?.append(document.createElement('br'), 'TENTAR DE NOVO');
+        if (contactError) contactError.hidden = false;
+        setContactLabel('TENTAR DE NOVO', 'Non cargou o enderezo. Tentar de novo');
       } finally {
         emailAction.removeAttribute('aria-busy');
         pending = null;
