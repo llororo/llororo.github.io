@@ -405,7 +405,8 @@ if (emailAction) {
         address = data.address;
         setContactLabel(address, `Abrir o correo para escribir a ${address}`);
       } catch {
-        setContactLabel('ENDEREZO NON DISPOÑIBLE · REINTENTAR', 'Non se puido cargar o enderezo. Tentar de novo');
+        setContactLabel('NON CARGOU O ENDEREZO', 'Non cargou o enderezo. Tentar de novo');
+        addressLabel?.append(document.createElement('br'), 'TENTAR DE NOVO');
       } finally {
         emailAction.removeAttribute('aria-busy');
         pending = null;
