@@ -1191,6 +1191,16 @@ cite {
   appearance: none;
 }
 
+.contact-error {
+  margin: clamp(52px, 8vw, 110px) 0 8px;
+  font: 400 clamp(14px, 1.4vw, 20px)/1.2 var(--mono);
+  overflow-wrap: anywhere;
+}
+
+.contact-error:not([hidden]) + .email-link {
+  margin-top: 0;
+}
+
 .email-link:hover {
   padding-right: 10px;
   padding-left: 10px;
