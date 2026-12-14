@@ -213,6 +213,16 @@ const queueHeroFit = () => {
 queueHeroFit();
 window.addEventListener('resize', queueHeroFit, { passive: true });
 
+if (heroTitle && 'ResizeObserver' in window) {
+  let previousWidth = heroTitle.clientWidth;
+  new ResizeObserver(() => {
+    const width = heroTitle.clientWidth;
+    if (width === previousWidth) return;
+    previousWidth = width;
+    queueHeroFit();
+  }).observe(heroTitle);
+}
+
 if (document.fonts?.ready) {
   document.fonts.ready.then(queueHeroFit);
 }
@@ -374,6 +384,7 @@ document.querySelectorAll('[data-altmetric-source]').forEach((altmetricSource) =
 if (emailAction) {
   const addressLabel = emailAction.querySelector('.email-address-visual');
   const contactError = document.querySelector('[data-contact-error]');
+  const contactStatus = document.querySelector('[data-contact-status]');
   const contactCard = emailAction.parentElement;
   let address = '';
   let pending = null;
@@ -388,6 +399,7 @@ if (emailAction) {
 
     emailAction.setAttribute('aria-busy', 'true');
     if (contactError) contactError.hidden = true;
+    if (contactStatus) contactStatus.textContent = '';
     setContactLabel('PREPARANDO O ENDEREZO…');
     pending = Promise.resolve().then(async () => {
       try {
@@ -408,6 +420,7 @@ if (emailAction) {
         setContactLabel(address, `Abrir o correo para escribir a ${address}`);
       } catch {
         if (contactError) contactError.hidden = false;
+        if (contactStatus) contactStatus.textContent = 'Non cargou o enderezo. Podes tentar de novo.';
         setContactLabel('TENTAR DE NOVO', 'Non cargou o enderezo. Tentar de novo');
       } finally {
         emailAction.removeAttribute('aria-busy');
