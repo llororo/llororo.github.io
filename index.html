@@ -32,7 +32,7 @@
     <meta name="twitter:image" content="https://llororo.github.io/og.png">
     <meta name="twitter:image:alt" content="Miguel Guisantes-Alonso. Sociolingüística, lingua e identidade.">
     <link rel="manifest" href="manifest.webmanifest">
-    <link rel="stylesheet" href="styles.css?v=calma-reflow-targets">
+    <link rel="stylesheet" href="styles.css?v=audit-320">
     <link rel="stylesheet" href="print.css?v=20261210-podcast-spacing" media="print">
     <script>
       document.documentElement.classList.add('js');
@@ -216,7 +216,9 @@
     <header class="site-header">
       <a class="brand" href="#inicio" aria-label="Ir ao inicio">MG/A</a>
 
-      <nav class="site-nav" aria-label="Navegación principal">
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menú <span aria-hidden="true">+</span></button>
+
+      <nav id="site-nav" class="site-nav" aria-label="Navegación principal">
         <a href="#traballo">Traballo</a>
         <a href="#publicacions">Publicacións</a>
         <a href="#didacticos">Materiais didácticos</a>
@@ -225,9 +227,10 @@
         <a href="#contacto">Contacto</a>
       </nav>
 
-      <button class="mode-toggle" type="button" aria-pressed="false" aria-label="Activar o modo calma" data-mode-toggle>
+      <button id="mode-toggle" class="mode-toggle" type="button" aria-pressed="false" aria-label="Activar o modo calma" data-mode-toggle>
         <span data-mode-label>FLÚOR → CALMA</span>
       </button>
+
     </header>
 
     <main id="contido" tabindex="-1">
@@ -265,7 +268,7 @@
         <p>Miguel Guisantes-Alonso é investigador en sociolingüística e doutorando en Lingüística na Universidade de Santiago de Compostela. Graduado en Lingua e Literatura Galegas (USC), conta cun mestrado en Lingüística Aplicada (UDC/USC/UVIGO) e outro en formación do profesorado (UDC). A súa tese, dirixida por Elisa Fernández Rei, analiza a relación entre identidade, ideoloxías e prácticas lingüísticas na mocidade galega nun contexto global de hexemonía do inglés. Foi contratado predoutoral no <a href="https://ilg.usc.gal/gl" target="_blank" rel="noreferrer">Instituto da Lingua Galega</a>, traballou no ámbito da normalización lingüística e exerceu a docencia no ensino secundario, na EOI, no <a href="https://www.hcias.uni-heidelberg.de/en" target="_blank" rel="noreferrer">Centro de Estudos Galegos (HCIAS)</a> da Universität Heidelberg e na Universität Wien. Os seus intereses inclúen as linguas minorizadas, o multilingüismo e a política lingüística.</p>
       </section>
 
-      <section class="section work" id="traballo" aria-labelledby="work-title">
+      <section class="section work" id="traballo" tabindex="-1" aria-labelledby="work-title">
         <header class="section-heading reveal">
           <h2 id="work-title" aria-label="Traballo actual">TRABALLO<br> ACTUAL</h2>
         </header>
@@ -297,7 +300,7 @@
 
       </section>
 
-      <section class="section publications" id="publicacions" aria-labelledby="publications-title">
+      <section class="section publications" id="publicacions" tabindex="-1" aria-labelledby="publications-title">
         <header class="section-heading reveal">
           <h2 id="publications-title" aria-label="Publicacións">PUBLI<br>CACIÓNS</h2>
         </header>
@@ -378,7 +381,7 @@
         </ol>
       </section>
 
-      <section class="section didactics" id="didacticos" aria-labelledby="didactics-title">
+      <section class="section didactics" id="didacticos" tabindex="-1" aria-labelledby="didactics-title">
         <header class="section-heading reveal">
           <h2 id="didactics-title" aria-label="Materiais didácticos">MATERIAIS<br> DIDÁCTI<span class="didactics-break" aria-hidden="true"><br></span>COS</h2>
         </header>
@@ -404,7 +407,7 @@
         </ol>
       </section>
 
-      <section class="section communications" id="comunicacions" aria-labelledby="communications-title">
+      <section class="section communications" id="comunicacions" tabindex="-1" aria-labelledby="communications-title">
         <header class="section-heading reveal">
           <h2 id="communications-title" aria-label="Comunicacións recentes">COMUNI<br>CACIÓNS <br> RECENTES</h2>
           <p class="section-code"><span>SELECCIÓN</span><br><span>2024–2026</span></p>
@@ -467,7 +470,7 @@
         </ol>
       </section>
 
-      <section class="section outreach" id="divulgacion" aria-labelledby="outreach-title">
+      <section class="section outreach" id="divulgacion" tabindex="-1" aria-labelledby="outreach-title">
         <header class="section-heading reveal">
           <h2 id="outreach-title" aria-label="Divulgación">DIVUL<br>GACIÓN</h2>
         </header>
@@ -658,7 +661,7 @@
         </section>
       </section>
 
-      <section class="contact" id="contacto" aria-labelledby="contact-title">
+      <section class="contact" id="contacto" tabindex="-1" aria-labelledby="contact-title">
         <div class="contact-title-wrap reveal">
           <h2 id="contact-title" aria-label="Contacto">CON<br>TACTO</h2>
         </div>
@@ -735,6 +738,6 @@
     </footer>
 
     <script src="https://embed.altmetric.com/assets/embed.js"></script>
-    <script src="script.js?v=calma-a11y" defer></script>
+    <script src="script.js?v=contact-status" defer></script>
   </body>
 </html>

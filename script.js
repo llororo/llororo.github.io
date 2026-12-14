@@ -6,6 +6,7 @@ const siteFooter = document.querySelector('.site-footer');
 const year = document.querySelector('[data-year]');
 const heroTitle = document.querySelector('#hero-title');
 const heroNames = heroTitle ? [...heroTitle.querySelectorAll('.hero-name')] : [];
+const compactHero = window.matchMedia('(max-width: 800px), (max-height: 480px)');
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 let footerInView = false;
 
@@ -91,7 +92,7 @@ const createHeroLetterMotion = () => {
   };
 
   heroTitle.addEventListener('pointermove', (event) => {
-    if (event.pointerType === 'touch' || root.dataset.mode === 'calm') return;
+    if (event.pointerType === 'touch' || compactHero.matches || root.dataset.mode === 'calm') return;
     pointer.active = true;
     pointer.x = event.clientX;
     pointer.y = event.clientY;
@@ -104,7 +105,7 @@ const createHeroLetterMotion = () => {
   }, { passive: true });
 
   heroTitle.addEventListener('pointerdown', (event) => {
-    if (root.dataset.mode === 'calm') return;
+    if (compactHero.matches || root.dataset.mode === 'calm') return;
     const titleRect = heroTitle.getBoundingClientRect();
     const reach = Math.hypot(titleRect.width, titleRect.height) || 1;
 
@@ -399,7 +400,7 @@ if (emailAction) {
 
     emailAction.setAttribute('aria-busy', 'true');
     if (contactError) contactError.hidden = true;
-    if (contactStatus) contactStatus.textContent = '';
+    if (contactStatus) contactStatus.textContent = 'Preparando o enderezo…';
     setContactLabel('PREPARANDO O ENDEREZO…');
     pending = Promise.resolve().then(async () => {
       try {
@@ -418,6 +419,7 @@ if (emailAction) {
 
         address = data.address;
         setContactLabel(address, `Abrir o correo para escribir a ${address}`);
+        if (contactStatus) contactStatus.textContent = 'O enderezo de correo está listo.';
       } catch {
         if (contactError) contactError.hidden = false;
         if (contactStatus) contactStatus.textContent = 'Non cargou o enderezo. Podes tentar de novo.';
@@ -455,6 +457,7 @@ modeButton?.addEventListener('click', () => {
   }
 
   updateMode();
+  queueHeroFit();
 });
 
 const revealElements = document.querySelectorAll('.reveal');
@@ -483,8 +486,48 @@ const sections = navLinks
   .filter(Boolean);
 const siteHeader = document.querySelector('.site-header');
 
+const menuToggle = siteHeader.querySelector('.menu-toggle');
+
+const compactHeader = compactHero;
+const placeModeToggle = () => {
+  if (compactHeader.matches) menuToggle.before(modeButton);
+  else siteHeader.append(modeButton);
+};
+
+placeModeToggle();
+compactHeader.addEventListener('change', placeModeToggle);
+
+const setMenuExpanded = (expanded) => {
+  menuToggle.setAttribute('aria-expanded', String(expanded));
+  menuToggle.querySelector('span').textContent = expanded ? '−' : '+';
+};
+
+menuToggle.addEventListener('click', () => {
+  setMenuExpanded(menuToggle.getAttribute('aria-expanded') === 'false');
+});
+
+siteHeader.addEventListener('keydown', (event) => {
+  if (event.key !== 'Escape' || !menuToggle.offsetWidth ||
+    menuToggle.getAttribute('aria-expanded') !== 'true') return;
+  setMenuExpanded(false);
+  menuToggle.focus();
+});
+
+navLinks.forEach((link) => {
+  link.addEventListener('click', () => {
+    if (!menuToggle.offsetWidth) return;
+    setMenuExpanded(false);
+
+    const destination = document.getElementById(link.hash.slice(1));
+    requestAnimationFrame(() => {
+      destination.focus({ preventScroll: true });
+      destination.scrollIntoView({ block: 'start', behavior: 'instant' });
+    });
+  });
+});
+
 const updateActiveNav = () => {
-  const headerHeight = siteHeader?.offsetHeight ?? 0;
+  const headerHeight = getComputedStyle(siteHeader).position === 'sticky' ? siteHeader.offsetHeight : 0;
   const marker = headerHeight + Math.min(window.innerHeight * 0.22, 170);
   let activeSection = null;
 
