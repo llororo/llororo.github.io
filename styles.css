@@ -1866,3 +1866,15 @@ cite {
   transform: none;
   transition: none;
 }
+
+[data-mode="calm"] .hero {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+[data-mode="calm"] .hero h1 {
+  min-width: 0;
+}
+
+[data-mode="calm"] .item-anchor::before {
+  inset: -9px;
+}
