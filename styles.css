@@ -1879,7 +1879,7 @@ cite {
   inset: -9px;
 }
 
-@media (max-width: 800px), (max-height: 480px) {
+@media (max-height: 480px) {
   .hero {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -1932,7 +1932,7 @@ cite {
   display: none;
 }
 
-@media (max-width: 800px), (max-height: 480px) {
+@media (max-height: 480px) {
   .js .site-header {
     min-height: 56px;
     grid-template-columns: minmax(54px, 1fr) auto auto;

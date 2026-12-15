@@ -6,7 +6,7 @@ const siteFooter = document.querySelector('.site-footer');
 const year = document.querySelector('[data-year]');
 const heroTitle = document.querySelector('#hero-title');
 const heroNames = heroTitle ? [...heroTitle.querySelectorAll('.hero-name')] : [];
-const compactHero = window.matchMedia('(max-width: 800px), (max-height: 480px)');
+const compactHero = window.matchMedia('(max-height: 480px)');
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 let footerInView = false;
 
