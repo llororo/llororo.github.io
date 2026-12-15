@@ -40,7 +40,7 @@ html {
 body {
   margin: 0;
   color: var(--ink);
-  background: var(--black);
+  background: linear-gradient(var(--bg) 0 0) top / 100% 50% no-repeat var(--black);
   font-family: var(--display);
   font-size: 16px;
   line-height: 1.35;
@@ -170,7 +170,8 @@ cite {
   grid-template-columns: 150px minmax(0, 1fr) 160px;
   align-items: stretch;
   border-bottom: var(--border) solid var(--line);
-  background: var(--bg);
+  background: color-mix(in srgb, var(--bg) 92%, transparent);
+  backdrop-filter: blur(12px);
 }
 
 .brand {
