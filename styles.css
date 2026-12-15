@@ -170,8 +170,7 @@ cite {
   grid-template-columns: 150px minmax(0, 1fr) 160px;
   align-items: stretch;
   border-bottom: var(--border) solid var(--line);
-  background: color-mix(in srgb, var(--bg) 92%, transparent);
-  backdrop-filter: blur(12px);
+  background: var(--bg);
 }
 
 .brand {
@@ -1935,8 +1934,14 @@ cite {
 @media (max-height: 480px) {
   .js .site-header {
     min-height: 56px;
-    grid-template-columns: minmax(54px, 1fr) auto auto;
+    grid-template-columns: auto minmax(0, 1fr) auto;
     grid-template-rows: 56px;
+  }
+
+  .js .site-header .brand {
+    justify-self: start;
+    padding-inline: 14px;
+    border-right: 0;
   }
 
   .js .site-header .menu-toggle {
@@ -1967,7 +1972,9 @@ cite {
     grid-column: 2;
     grid-row: 1;
     min-width: 0;
+    justify-self: end;
     border: 0;
+    padding-inline: 8px;
     justify-content: end;
   }
 
