@@ -103,5 +103,31 @@ class DailyAnalyticsReportTests(unittest.TestCase):
         self.assertIn("Intervalo de mostraxe indicado por Cloudflare: 2.", plain)
 
 
+    def test_demo_is_separate_and_present_even_if_personal_site_empty(self):
+        day = date(2026, 12, 28)
+        personal = MODULE.build_report(day, {})
+        demo = MODULE.build_report(day, {
+            "total": [{"count": 6, "sum": {"visits": 4}}],
+            "countries": [{"count": 6, "dimensions": {"countryName": "ES"}}],
+            "referrers": [{"count": 6, "dimensions": {"refererHost": MODULE.DEMO_HOST}}],
+            "paths": [{"count": 6, "dimensions": {"requestPath": "/sobre/"}}],
+        }, MODULE.DEMO_HOST)
+        message = MODULE.make_message(personal, "sender@example.com", "recipient@example.com", demo)
+        plain = message.get_body(preferencelist=("plain",)).get_content()
+        rich = message.get_body(preferencelist=("html",)).get_content()
+        self.assertIn("Luns-demo", plain)
+        self.assertIn("Visitas: 4", plain)
+        self.assertIn("/sobre/: 6", plain)
+        self.assertIn("ES: 6", plain)
+        self.assertIn("Navegación interna: 6", plain)
+        self.assertIn("Luns-demo", rich)
+        self.assertNotEqual(MODULE.SITE_TAG, MODULE.DEMO_SITE_TAG)
+
+    def test_demo_query_failure_is_not_reported_as_zero(self):
+        report = MODULE.build_report(date(2026, 12, 28), {})
+        message = MODULE.make_message(report, "sender@example.com", "recipient@example.com", demo_unavailable=True)
+        self.assertIn("Datos non dispoñibles", message.get_body(preferencelist=("plain",)).get_content())
+
+
 if __name__ == "__main__":
     unittest.main()
